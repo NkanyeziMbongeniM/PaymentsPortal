@@ -1,0 +1,42 @@
+name: DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend dependencies
+        working-directory: ./server
+        run: npm install
+
+      - name: Audit backend dependencies
+        working-directory: ./server
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Install frontend dependencies
+        working-directory: ./client
+        run: npm install
+
+      - name: Audit frontend dependencies
+        working-directory: ./client
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Build frontend
+        working-directory: ./client
+        run: npm run build
